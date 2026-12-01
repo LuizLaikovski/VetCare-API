@@ -1,4 +1,4 @@
-name: Docker Image CI
+aname: Docker Image CI
 
 on:
   push:
