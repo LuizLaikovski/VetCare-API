@@ -80,7 +80,7 @@ public class TokenAuthenticationFilter extends OncePerRequestFilter {
         if (userEmail != null) {
             userRepository.findByEmail(userEmail).ifPresent(user -> {
                 UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
-                        user, null, user.getAutorities());
+                        user, null, user.getAuthorities());
                 SecurityContextHolder.getContext().setAuthentication(authentication);
             });
         }

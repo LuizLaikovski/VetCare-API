@@ -10,6 +10,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class AnimalDescriptionDTO {
+    private Long id;
     private String name;
     private Specie specie;
     private String race;
@@ -19,6 +20,7 @@ public class AnimalDescriptionDTO {
     private String nameOwner;
 
     public AnimalDescriptionDTO(AnimalEntity entity) {
+        this.id = entity.getId();
         this.name = entity.getName();
         this.specie = entity.getSpecie();
         this.race = entity.getRace();

@@ -10,6 +10,7 @@ import lombok.Setter;
 import lombok.ToString;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -22,7 +23,7 @@ import java.util.List;
 @Getter
 @Setter
 @ToString
-public class UserEntity {
+public class UserEntity implements UserDetails {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -51,9 +52,26 @@ public class UserEntity {
     private Long imageId;
 
 
+    @Override
+    public Collection<? extends GrantedAuthority> getAuthorities() {
+        return switch (this.typeUser) {
+            case ADM -> List.of(
+                    new SimpleGrantedAuthority("ROLE_ADMIN"),
+                    new SimpleGrantedAuthority("ROLE_MED"),
+                    new SimpleGrantedAuthority("ROLE_CLIENT")
+            );
+            case MED -> List.of(
+                    new SimpleGrantedAuthority("ROLE_MED"),
+                    new SimpleGrantedAuthority("ROLE_CLIENT")
+            );
+            case CLIENT -> List.of(
+                    new SimpleGrantedAuthority("ROLE_CLIENT")
+            );
+        };
+    }
 
-    public Collection<? extends GrantedAuthority> getAutorities() {
-        if (this.typeUser == TypeUser.ADM) return List.of(new SimpleGrantedAuthority("ROLE_ADMIN"), new SimpleGrantedAuthority("ROLE_USER"));
-        else return List.of(new SimpleGrantedAuthority("ROLE_USER"));
+    @Override
+    public String getUsername() {
+        return this.email;
     }
 }
