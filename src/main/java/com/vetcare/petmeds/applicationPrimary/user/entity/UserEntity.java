@@ -54,6 +54,9 @@ public class UserEntity implements UserDetails {
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
+        if (this.typeUser == null) {
+            return List.of();
+        }
         return switch (this.typeUser) {
             case ADM -> List.of(
                     new SimpleGrantedAuthority("ROLE_ADMIN"),

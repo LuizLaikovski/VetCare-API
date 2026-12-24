@@ -2,6 +2,7 @@ package com.vetcare.petmeds.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.vetcare.petmeds.applicationPrimary.token.service.TokenService;
+import com.vetcare.petmeds.applicationPrimary.user.entity.TypeUser;
 import com.vetcare.petmeds.applicationPrimary.user.entity.UserEntity;
 import com.vetcare.petmeds.applicationPrimary.user.repository.UserRepository;
 import jakarta.servlet.FilterChain;
@@ -64,6 +65,7 @@ public class TokenAuthenticationFilterTest {
     void postUsers_WithValidToken_ShouldBeAllowed() throws Exception {
         UserEntity admin = new UserEntity();
         admin.setEmail("admin@vetcare.com");
+        admin.setTypeUser(TypeUser.ADM);
         when(tokenService.validateToken("abc")).thenReturn("admin@vetcare.com");
         when(userRepository.findByEmail("admin@vetcare.com")).thenReturn(Optional.of(admin));
 
@@ -125,6 +127,7 @@ public class TokenAuthenticationFilterTest {
     void protectedRoute_WithValidToken_ShouldAuthenticate() throws Exception {
         UserEntity user = new UserEntity();
         user.setEmail("john@example.com");
+        user.setTypeUser(TypeUser.ADM);
         when(tokenService.validateToken("abc")).thenReturn("john@example.com");
         when(userRepository.findByEmail("john@example.com")).thenReturn(Optional.of(user));
 

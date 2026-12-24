@@ -72,7 +72,7 @@ public class AnimalControllerTest {
 
     @Test
     void getAllAnimals_ShouldReturnOk() throws Exception {
-        var page = new PageImpl<>(Arrays.asList(new com.vetcare.petmeds.applicationPrimary.animal.dto.AnimalDescriptionDTO("Rex", Specie.Cachorro, null, null, null, null, null)));
+        var page = new PageImpl<>(Arrays.asList(new com.vetcare.petmeds.applicationPrimary.animal.dto.AnimalDescriptionDTO(1L, "Rex", Specie.Cachorro, null, null, null, null, null)));
         when(animalService.getAll(any(org.springframework.data.domain.Pageable.class))).thenReturn(page);
 
         mockMvc.perform(get("/animals"))
