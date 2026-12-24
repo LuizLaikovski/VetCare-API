@@ -6,6 +6,7 @@ import com.vetcare.petmeds.applicationPrimary.user.repository.UserRepository;
 import com.vetcare.petmeds.shared.ErrorDTO;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -57,15 +58,32 @@ public class TokenAuthenticationFilter extends OncePerRequestFilter {
             }
         }
 
-        String authHeader = request.getHeader("Authorization");
+        String token = null;
 
-        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+        // Lê do cookie HttpOnly "token"
+        if (request.getCookies() != null) {
+            for (Cookie cookie : request.getCookies()) {
+                if ("token".equals(cookie.getName())) {
+                    token = cookie.getValue();
+                    break;
+                }
+            }
+        }
+
+        // Se não achou no cookie, tenta pelo header (para não quebrar o Postman)
+        if (token == null) {
+            String authHeader = request.getHeader("Authorization");
+            if (authHeader != null && authHeader.startsWith("Bearer ")) {
+                token = authHeader.substring(7);
+            }
+        }
+
+        if (token == null || token.isBlank()) {
             ErrorDTO errorDTO = new ErrorDTO(
                     new Date(),
                     "Token ausente ou formato invalido",
                     "Houve um erro ao chamar esta rota, o token não foi informado ou encontra-se inválido"
             );
-
 
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             response.setContentType("application/json");
@@ -73,8 +91,6 @@ public class TokenAuthenticationFilter extends OncePerRequestFilter {
             response.getWriter().write(objectMapper.writeValueAsString(errorDTO));
             return;
         }
-
-        String token = authHeader.substring(7);
         String userEmail = tokenService.validateToken(token);
 
         if (userEmail != null) {

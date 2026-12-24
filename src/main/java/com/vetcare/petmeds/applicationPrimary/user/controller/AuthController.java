@@ -6,11 +6,15 @@ import com.vetcare.petmeds.applicationPrimary.user.service.UserService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.time.Duration;
 
 @RestController
 @RequestMapping("/sessions")
@@ -22,7 +26,17 @@ public class AuthController implements AuthControllerInterface {
 
     @Override
     public ResponseEntity<ResponseLoginDTO> login(@Valid @RequestBody LoginRequestDTO loginRequestDTO) {
-        return ResponseEntity.ok(userService.login(loginRequestDTO.email(), loginRequestDTO.password()));
+       ResponseLoginDTO responseLoginDTO = userService.login(loginRequestDTO.email(), loginRequestDTO.password());
+
+        ResponseCookie jwtCookie = ResponseCookie.from("token", responseLoginDTO.getToken())
+                .httpOnly(true)
+                .secure(false)
+                .sameSite("Strict")
+                .path("/")
+                .maxAge(Duration.ofHours(2))
+                .build();
+
+        return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, jwtCookie.toString()).body(responseLoginDTO);
     }
 
     @Override
